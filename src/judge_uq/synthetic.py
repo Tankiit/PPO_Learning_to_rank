@@ -22,3 +22,22 @@ def run(seed=42, repetitions=256, budgets=(0, 4, 16, 64)):
                              "true_au": float(entropy([p, 1-p])),
                              **posterior([k, n-k])})
     return rows
+
+
+def summarize(rows):
+    """Aggregate E0 synthetic metrics by (world, budget)."""
+    grouped = {}
+    for row in rows:
+        grouped.setdefault((row["world"], row["n"]), []).append(row)
+    summary = []
+    for (world, n), group_rows in sorted(grouped.items()):
+        summary.append({
+            "world": world,
+            "n": n,
+            "count": len(group_rows),
+            "true_au": float(np.mean([r["true_au"] for r in group_rows])),
+            "total": float(np.mean([r["total"] for r in group_rows])),
+            "au": float(np.mean([r["au"] for r in group_rows])),
+            "eu": float(np.mean([r["eu"] for r in group_rows])),
+        })
+    return summary

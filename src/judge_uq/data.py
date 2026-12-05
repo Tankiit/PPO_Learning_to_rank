@@ -14,10 +14,29 @@ def chaos_votes(path):
         row = json.loads(line)
         counts = row["label_counter"]
         example = row["example"]
-        yield {"qid": str(row.get("uid", example.get("pairID", example["premise"]))),
-               "group_key": example["premise"],
-               "premise": example["premise"], "hypothesis": example["hypothesis"],
-               "labels": ["e", "n", "c"], "counts": [counts.get(k, 0) for k in ("e", "n", "c")]}
+        if "premise" in example:
+            labels = ["e", "n", "c"]
+            yield {
+                "qid": str(row.get("uid", example.get("pairID", example["premise"]))),
+                "group_key": example["premise"],
+                "premise": example["premise"],
+                "hypothesis": example["hypothesis"],
+                "labels": labels,
+                "counts": [counts.get(k, 0) for k in labels],
+            }
+        else:
+            labels = ["1", "2"]
+            group_key = f"{example['obs1']} || {example['obs2']}"
+            yield {
+                "qid": str(row.get("uid", group_key)),
+                "group_key": group_key,
+                "obs1": example["obs1"],
+                "obs2": example["obs2"],
+                "hyp1": example["hyp1"],
+                "hyp2": example["hyp2"],
+                "labels": labels,
+                "counts": [counts.get(k, 0) for k in labels],
+            }
 
 
 def candidate_pairs(group: RankingGroup):
