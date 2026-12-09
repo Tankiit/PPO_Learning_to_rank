@@ -48,6 +48,19 @@ aleatoric:
     js_to_consensus: flat
     pr_deviation: flat
     pr_residual: decreases
+  # Approved 2026-12-08 after inspecting the clean controls only.
+  # Keep the original +/-20% endpoint verdict for every statistic.
+  paired_entropy:
+    quantity: entropy_of_the_member_consensus_divided_by_log_group_size
+    contrasts_against_zero_sigma: [0.05, 0.1, 0.2]
+    primary_endpoint_sigma: 0.2
+    estimand: mean_absolute_scale_difference_noisy_minus_clean
+    pairing: same_qid_and_same_training_seed_within_each_construction
+    bootstrap_unit: whole_qid_with_all_three_paired_seeds_fixed
+    bootstrap_samples: 10000
+    bootstrap_seed: 20261208
+    interval: marginal_95_percent_percentile
+    interpretation: secondary_descriptive_interval_no_new_pass_fail_gate
   preconditions:
     # Ordering is preserved in expectation because the noise is unbiased, but
     # the realised within-group pair-flip rate is recorded per sigma and read

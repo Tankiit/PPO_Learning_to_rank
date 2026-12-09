@@ -1,0 +1,26 @@
+# Shape Without Scale — experimental results
+
+The main Pythia-70M study trained on 216 questions and evaluated on 54 held-out questions, with 12 candidates per question. All 27 primary configurations have three seeds. For unmasked ListNet, the mean centred participation ratio was 3.847 with shared heads and 3.862 with independent models. The independent models had 40.3 times the normalized Jensen–Shannon divergence of the shared heads. [Table 3](results/table3.csv) · [Per-seed results](results/table3_by_seed.csv)
+
+| Paper | Result | Evidence |
+|---|---|---|
+| Table 3, GPT-4 held out of training | On each cohort, 0 of 27 configurations passed the error-detection criterion C4 across three seeds after both permutation tests and Holm correction. The first cohort holds out the source on 216 training questions. The second also holds out the 54 evaluation questions. C2 is reported as measured JS with an undefined decision threshold. | [Table 3](results/table3.csv) · [Risk–coverage results](results/fig4_loso_risk_coverage_by_seed.csv) |
+| §7.5, MC dropout | All three 50-epoch replays failed the C3 stability criterion. Spearman correlations between epoch and width were −0.995, −0.996 and −0.997. Each replay reuses the saved draws at epochs 1, 10, 25 and 50 and samples new draws at the other 46 epochs. | [50-epoch trajectories](results/dropout_c3.json) · [Other MC metrics](results/table3_mc_by_seed.csv) |
+| §7.6, e-SNLI provenance (Table 5) | The three-seed rerun covers 12 constructions and 1,000 groups. For shared ListNet, mean Spearman was −0.706 with all five candidates and −0.542 among the four template candidates. The original Modal results and the rerun with question-split checkpoints are separate cohorts. Human authorship remains confounded with the gold tier. | [New results by seed](results/table5_by_seed.csv) · [Historical Modal values](results/table5_reported.csv) |
+| Shared backbone at 7B | Full fine-tuning of Mistral-7B-v0.3 used ListNet and five shared heads. Across three seeds the mean centred PR was 3.034 and normalized JS was 6.71 × 10⁻⁸, compared with 3.847 and 4.72 × 10⁻⁵ at 70M. | [Paired architectures by seed](results/scale_row_by_seed.csv) |
+| §7.8, noise on training ratings | At σ = 0.20 neither construction reached the historical 20% entropy increase. Paired absolute entropy change was −0.001103 for shared heads (95% interval −0.001764 to −0.000448) and +0.000165 for independent models (−0.000178 to +0.000522). Intervals resample whole questions with the three seeds fixed. | [Target-noise results](results/table_target_noise.csv) · [Frozen analysis rules](../configs/arr/perturbation.yaml) |
+| R4, training-set size and GPT-4 exposure | All 54 evaluations are complete. Shared-head disagreement decreased with more training questions. Independent-model disagreement was relatively stable. Increasing GPT-4 exposure showed no consistent decrease. Each group had nine candidates in training and three GPT-4 candidates at evaluation. | [Response summary](results/r4_response_summary.csv) · [Seed-level results](results/r4_seed_runs.csv) |
+| Appendices E and F | Appendix E separates within-head and between-head dropout variance. Appendix F measures pooled and within-group separation on the archived RoBERTa MultiNLI campaign with three losses and five seeds. | [Dropout decomposition](results/mc_variance_by_seed.csv) · [Separation by seed and readout](results/separation_by_seed.csv) |
+
+Table 4 reports the widths of independent ListNet predictions at four training epochs. [Table 4](results/table4_independent_listnet.csv)
+
+## Pending results on 9 December 2026 at 21:48 Paris time
+
+| Paper | Status at the snapshot | CRIL jobs |
+|---|---|---|
+| §7.3, replication on the published split | 17 of 54 fits complete and four running. The extension covers 30 missing method–seed pairs. Report the new CRIL trajectories separately from the historical Modal aggregates. Historical seed counts come from section 8 of the [report used to freeze the plan](https://github.com/Tankiit/PPO_Learning_to_rank/blob/fec746b30be74e5c5eadece43176cc582ff5c580/arr_report.md). | Training `14001434`, aggregation `14001435` |
+| §7.8, training-set size with 12 candidates | All 36 new fits at 25% and 50% are complete. The 100% condition uses six archived evaluations. Ensemble assembly and final analysis were queued. This control keeps 12 candidates per question throughout training and evaluation. | Training `14001414`, assembly `14001416`, analysis `14001422` |
+
+## Reproduction artifacts
+
+The [experiment scripts](../scripts) and [CRIL submission files](../cluster/cril) accompany the numerical exports above. On the project machine, `runs/paper_completion_20261208/` contains the LOSO, target-noise, Mistral and appendix analyses. Under `runs/paper_completion_20261209/`, the launch record is `lancement.md`, the collector snapshot is `etat.json`, and the four analysis directories are `dropout/`, `esnli_qid/`, `dose12/` and `published/`. The CRIL project has the same campaign directory names under its `runs/` directory and retains the checkpoints. The shared project stores the original Pythia and R4 analyses under `runs/tier2_pythia/uncertainty_analysis/`, `runs/r4_exposure/loso_analysis/` and `runs/r4_exposure/dose_analysis/`.

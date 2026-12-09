@@ -180,7 +180,7 @@ def audit_inputs(
 
 
 def load_prediction_matrices(
-    path: Path, groups: Sequence[RankingGroup], expected_fingerprint: str
+    path: Path, groups: Sequence[RankingGroup], expected_fingerprint: str, *, candidate_count: int = 12
 ) -> tuple[list[ScoreRecord], np.ndarray, np.ndarray]:
     """Return ordered records and [group,candidate,member] raw/probability arrays."""
 
@@ -202,17 +202,17 @@ def load_prediction_matrices(
         raise ValueError(f"missing or unexpected candidates in {path}")
     ordered = [found[key] for key in expected]
     sizes = {len(group.candidates) for group in groups}
-    if sizes != {12}:
-        raise ValueError(f"expected 12 candidates per group, got {sizes}")
+    if sizes != {candidate_count}:
+        raise ValueError(f"expected {candidate_count} candidates per group, got {sizes}")
     raw = np.asarray([r.metadata["raw_head_scores"] for r in ordered], dtype=np.float64)
     saved_probability = np.asarray(
         [r.metadata["group_softmax_scores"] for r in ordered], dtype=np.float64
     )
-    if raw.shape != (len(groups) * 12, 5) or saved_probability.shape != raw.shape:
+    if raw.shape != (len(groups) * candidate_count, 5) or saved_probability.shape != raw.shape:
         raise ValueError(f"wrong score shape in {path}: {raw.shape}")
     if not np.isfinite(raw).all() or not np.isfinite(saved_probability).all():
         raise ValueError(f"non-finite prediction in {path}")
-    raw = raw.reshape(len(groups), 12, 5)
+    raw = raw.reshape(len(groups), candidate_count, 5)
     saved_probability = saved_probability.reshape(raw.shape)
     probability = _softmax(raw, axis=1)
     if np.max(np.abs(saved_probability - probability)) > 5e-6:
@@ -275,10 +275,13 @@ def r1_gauge_control(raw: np.ndarray, target: np.ndarray, loss: str) -> dict[str
 def _arrays(
     groups: Sequence[RankingGroup], probability: np.ndarray, target_probability: np.ndarray
 ) -> ListwiseArrays:
+    count = probability.shape[1]
+    if any(len(g.candidates) != count for g in groups) or target_probability.shape != probability.shape[:2]:
+        raise ValueError("Incompatible probability and group dimensions")
     consensus = probability.mean(axis=2)
-    confidence = np.repeat(np.max(consensus, axis=1), 12)
+    confidence = np.repeat(np.max(consensus, axis=1), count)
     entropy = np.repeat(
-        -np.sum(consensus * np.log(np.clip(consensus, 1e-12, None)), axis=1), 12
+        -np.sum(consensus * np.log(np.clip(consensus, 1e-12, None)), axis=1), count
     )
     return ListwiseArrays(
         member_probabilities=probability.reshape(-1, 5),
@@ -287,8 +290,8 @@ def _arrays(
         absolute_error=np.abs(consensus - target_probability).reshape(-1),
         confidence=confidence,
         entropy=entropy,
-        group_index=np.repeat(np.arange(len(groups)), 12),
-        group_sizes=np.full(len(groups), 12, dtype=int),
+        group_index=np.repeat(np.arange(len(groups)), count),
+        group_sizes=np.full(len(groups), count, dtype=int),
         group_ids=tuple(group.group_id for group in groups),
     )
 
@@ -309,20 +312,19 @@ def r2_diversity(arrays: ListwiseArrays) -> dict[str, float]:
     }
 
 
-def synthetic_controls() -> dict[str, Any]:
-    """Deterministic shape/scale sanity check in the same 12-way space."""
-
+def synthetic_scale_sweep(scales: dict[str, float]) -> dict[str, Any]:
+    """Scale deviations in the probability simplex around a common fixed consensus."""
     values = np.arange(12, dtype=np.float64)
     base = np.sin(values[:, None] * (np.arange(5)[None, :] + 1) / 3.0)
     diverse = _softmax(base[None, :, :], axis=1)
     consensus = diverse.mean(axis=2, keepdims=True)
-    cases = {
-        "diverse": diverse,
-        "collapsed": np.repeat(consensus, 5, axis=2),
-        "affine_0p1": consensus + 0.1 * (diverse - consensus),
-    }
     rows = {}
-    for name, probability in cases.items():
+    for name, factor in scales.items():
+        if not 0 <= factor <= 1:
+            raise ValueError(f"Synthetic disagreement factor out of bounds: {factor}")
+        probability = diverse if factor == 1 else consensus + factor * (diverse - consensus)
+        np.testing.assert_allclose(probability.sum(axis=1), 1.0, atol=1e-14)
+        np.testing.assert_allclose(probability.mean(axis=2, keepdims=True), consensus, atol=1e-14)
         target = np.full((1, 12), 1.0 / 12)
         arrays = ListwiseArrays(
             member_probabilities=probability.reshape(12, 5),
@@ -335,6 +337,12 @@ def synthetic_controls() -> dict[str, Any]:
             group_ids=("synthetic",),
         )
         rows[name] = r2_diversity(arrays)
+    return rows
+
+
+def synthetic_controls() -> dict[str, Any]:
+    """Deterministic shape/scale sanity check in the same 12-way space."""
+    rows = synthetic_scale_sweep({"diverse": 1.0, "collapsed": 0.0, "affine_0p1": 0.1})
     if rows["collapsed"]["js_normalised"] > 1e-12:
         raise AssertionError("collapsed synthetic ensemble must have zero JS")
     if not rows["affine_0p1"]["js_normalised"] < rows["diverse"]["js_normalised"]:

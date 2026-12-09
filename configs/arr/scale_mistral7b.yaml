@@ -1,0 +1,11 @@
+model: mistralai/Mistral-7B-v0.3
+revision: b67d6a03ca097c5122fa65904fce0413500bf8c8
+reference_config: configs/arr/tier2_pythia.yaml
+reference_config_sha256: 4927b5ef24bd9aa7bc6209cc83ef660778c5e1d09a7c75f90ed4d35d25e13d11
+train_sha256: fe89009b9be196590ee2bb4d967cd815c1a2504c47d0967e8be73d2368df044e
+validation_sha256: d97d82e39731e7252bc38e3d0a488d5b40f2c98049d8fcc751c260672121661a
+adaptation: full_finetuning
+loss: listnet
+arm: baseline
+world_size: 2
+precision: fp32

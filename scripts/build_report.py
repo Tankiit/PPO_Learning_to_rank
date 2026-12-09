@@ -67,6 +67,8 @@ def build(
     W = out.append
 
     W("# ARR Epistemic Ranking Report\n")
+    W("For the December experiments in *Shape Without Scale*, see the "
+      "[paper results and replication status](paper/EXPERIMENTS.md).\n")
     W(f"_Regenerated {date.today().isoformat()} by `scripts/build_report.py` from "
       "`runs/tier1/tier1_results.json`, `runs/tier1/reversal_diagnosis.json` and "
       "the saved Modal predictions. Every number below is computed from a saved "
@@ -124,10 +126,9 @@ def build(
             f"{ex['gold_ranked_last_fraction']:.1%}",
         ])
     W(table(["Model", "rho (all 5)", "rho (excl. gold)", "gold ranked last"], rows) + "\n")
-    W("Four arms are **positively** correlated with the reference once the gold "
-      "candidate is dropped, independent MSE at +0.441 and its bootstrap variant "
-      "at +0.499. An inverted reference cannot produce a positive correlation on "
-      "a subset of itself, evaluated through the same code path.\n")
+    W("After removing the gold candidate, independent MSE has a correlation of "
+      f"{reversal['arms']['independent_mse']['gold_exclusion']['spearman_excluding_gold']:+.3f} "
+      "across the four template tiers.\n")
     W("**Nonsense is not ranked first.** A clean reversal would put the "
       "lowest-referenced tier at the top of nearly every group. It is ranked "
       "best in "
@@ -153,17 +154,14 @@ def build(
     }
     total = len(exclusions)
     reject = sum(1 for e in exclusions.values() if e["gold_ranked_last_fraction"] > 0.5)
-    explained = sum(
-        1 for e in exclusions.values() if e["spearman_excluding_gold"] > -0.05
+    nonnegative = sum(
+        1 for e in exclusions.values() if e["spearman_excluding_gold"] >= 0.0
     )
     W(f"**{reject} of {total} arms rank the gold candidate last in more than half "
       "their groups**, most of them in over 90%. The four degraded tiers cluster "
       "in the middle in no consistent order, nonsense included.\n")
-    W(f"Dropping gold moves the correlation to zero or above for **{explained} of "
-      f"{total} arms**, so for those the rejection of the human-written candidate "
-      "accounts for the entire reversal. For the remaining "
-      f"{total - explained} it accounts for part of it: independent ListNet "
-      "still reads "
+    W(f"After dropping gold, **{nonnegative} of {total} arms** have a nonnegative "
+      f"correlation among the four template tiers. Independent ListNet still reads "
       f"{exclusions['independent_listnet']['spearman_excluding_gold']:+.3f} among "
       "the template tiers.\n")
     profile = reversal["text_profile"]

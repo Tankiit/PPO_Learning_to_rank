@@ -1,5 +1,6 @@
 # ARR Epistemic Ranking Report
 
+For the December experiments in *Shape Without Scale*, see the [paper results and replication status](paper/EXPERIMENTS.md).
 
 ## Status
 
@@ -44,7 +45,7 @@ The order is gold > good > fair > poor > nonsense, which is the correct directio
 | Shared ListNet, lambda=1.0 | -0.211 | +0.441 | 92.9% |
 | MC-dropout K=8 | -0.372 | +0.026 | 83.6% |
 
-Four arms are **positively** correlated with the reference once the gold candidate is dropped, independent MSE at +0.441 and its bootstrap variant at +0.499. An inverted reference cannot produce a positive correlation on a subset of itself, evaluated through the same code path.
+After removing the gold candidate, independent MSE has a correlation of +0.441 across the four template tiers.
 
 **Nonsense is not ranked first.** A clean reversal would put the lowest-referenced tier at the top of nearly every group. It is ranked best in 14.5% of groups for independent ListNet and 0.0% for independent MSE.
 
@@ -69,7 +70,7 @@ Mean predicted within-group rank by tier (1 = ranked best):
 
 **11 of 12 arms rank the gold candidate last in more than half their groups**, most of them in over 90%. The four degraded tiers cluster in the middle in no consistent order, nonsense included.
 
-Dropping gold moves the correlation to zero or above for **8 of 12 arms**, so for those the rejection of the human-written candidate accounts for the entire reversal. For the remaining 4 it accounts for part of it: independent ListNet still reads -0.453 among the template tiers.
+After dropping gold, **7 of 12 arms** have a nonnegative correlation among the four template tiers. Independent ListNet still reads -0.453 among the template tiers.
 
 | Tier | Mean characters | Human-written |
 |---|---:|---:|

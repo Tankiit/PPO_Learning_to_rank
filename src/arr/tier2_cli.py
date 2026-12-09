@@ -58,6 +58,8 @@ def _base_config(args: argparse.Namespace) -> dict[str, Any]:
     # Keep the historical configuration fingerprint unchanged when this new
     # ablation is not requested. This lets completed 80%-mask runs remain
     # idempotently reusable after adding the fixed-count sweep.
+    if data.get("target_space"):
+        config["target_space"] = data["target_space"]
     if args.feature_keep_count is not None:
         config["feature_keep_count"] = args.feature_keep_count
     if args.pilot:

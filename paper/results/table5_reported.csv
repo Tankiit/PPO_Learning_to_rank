@@ -1,0 +1,13 @@
+model,rho_all,rho_without_human,human_ranked_last_percent
+Independent ListNet,-0.703,-0.453,97.1
+Independent ListNet + bootstrap,-0.445,+0.005,94.7
+Independent MSE,-0.227,+0.441,95.0
+Independent MSE + bootstrap,-0.124,+0.499,75.6
+Shared ListNet baseline,-0.356,+0.065,84.1
+Shared ListNet + bootstrap,-0.806,-0.668,96.9
+Shared ListNet + feature masks,-0.426,-0.240,55.9
+Shared ListNet + bootstrap/features,-0.468,-0.018,95.3
+"Shared ListNet, lambda=0.01",-0.442,+0.042,97.6
+"Shared ListNet, lambda=0.1",-0.012,-0.325,4.7
+"Shared ListNet, lambda=1.0",-0.211,+0.441,92.9
+MC-dropout K=8,-0.372,+0.026,83.6

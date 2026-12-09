@@ -632,7 +632,7 @@ def train_tier2(config: dict[str, Any], output_dir: str | Path) -> dict[str, Any
         "updates_per_epoch": updates_per_epoch,
         "total_optimizer_updates": total_updates,
         "warmup_steps": warmup_steps,
-        "target_space": "human_crowd_mean_divided_by_5",
+        "target_space": config.get("target_space", "human_crowd_mean_divided_by_5"),
         "loss_score_space": "raw_scalar_output",
         "prediction_spaces": ["raw", "sigmoid", "within_group_softmax"],
         "fixed_bootstrap": bool(config["bootstrap"]),
