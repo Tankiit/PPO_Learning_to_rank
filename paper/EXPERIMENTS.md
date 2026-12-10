@@ -1,6 +1,8 @@
 # Shape Without Scale — experimental results
 
-The main Pythia-70M study trained on 216 questions and evaluated on 54 held-out questions, with 12 candidates per question. All 27 primary configurations have three seeds. For unmasked ListNet, the mean centred participation ratio was 3.847 with shared heads and 3.862 with independent models. The independent models had 40.3 times the normalized Jensen–Shannon divergence of the shared heads. [Table 3](results/table3.csv) · [Per-seed results](results/table3_by_seed.csv)
+All four follow-up campaigns finished on 9 December 2026. Slurm recorded successful exits for all 136 tasks. The last analysis, for the published split, finished at 23:22 Paris time. The results below were verified on 10 December.
+
+The main Pythia-70M study trained on 216 questions and evaluated on 54 held-out questions, with 12 candidates per question. All 27 primary configurations have three seeds. For unmasked ListNet, the mean centred participation ratio was 3.847 with shared heads and 3.862 with independent models. The independent models had 40.3 times the normalized Jensen–Shannon divergence of the shared heads. [Table 3, including MC dropout (LaTeX)](results/table3.tex) · [Machine-readable table](results/table3.json) · [Primary results by seed](results/table3_by_seed.csv)
 
 | Paper | Result | Evidence |
 |---|---|---|
@@ -14,13 +16,36 @@ The main Pythia-70M study trained on 216 questions and evaluated on 54 held-out 
 
 Table 4 reports the widths of independent ListNet predictions at four training epochs. [Table 4](results/table4_independent_listnet.csv)
 
-## Pending results on 9 December 2026 at 21:48 Paris time
+## Replication on the published split (§7.3)
 
-| Paper | Status at the snapshot | CRIL jobs |
-|---|---|---|
-| §7.3, replication on the published split | 17 of 54 fits complete and four running. The extension covers 30 missing method–seed pairs. Report the new CRIL trajectories separately from the historical Modal aggregates. Historical seed counts come from section 8 of the [report used to freeze the plan](https://github.com/Tankiit/PPO_Learning_to_rank/blob/fec746b30be74e5c5eadece43176cc582ff5c580/arr_report.md). | Training `14001434`, aggregation `14001435` |
-| §7.8, training-set size with 12 candidates | All 36 new fits at 25% and 50% are complete. The 100% condition uses six archived evaluations. Ensemble assembly and final analysis were queued. This control keeps 12 candidates per question throughout training and evaluation. | Training `14001414`, assembly `14001416`, analysis `14001422` |
+The 54 new fits filled the planned 30 method–seed pairs. On the 56 development groups with at least two candidates, all 30 new trajectories exceeded the C1 threshold (centred PR > 1.5) at every epoch. C3 requires a Spearman correlation above −0.9 between epoch and mean probability width. It passed in 14 of the 30 trajectories, including 8 of 24 shared-model trajectories and all 6 independent MSE ensembles. Ranking metrics use the 52 groups with varying target scores. The historical report accounts for the other 42 method–seed pairs. Four-seed coverage across the two sources supports reporting run counts. The trajectory-level C1 and C3 results here apply to the 30 new CRIL pairs. [New results by seed](results/published_split_by_seed.csv) · [Trajectories and historical coverage](results/published_split.json) · [Historical report, section 8](https://github.com/Tankiit/PPO_Learning_to_rank/blob/fec746b30be74e5c5eadece43176cc582ff5c580/arr_report.md)
+
+## Training-set size with 12 candidates (§7.8)
+
+The control changes the number of training questions while retaining all 12 candidates per question. Each cell below is the mean over the same three seeds on the fixed 54-question holdout. The 25% and 50% subsets required 36 new fits. The full-data column reuses six archived evaluations.
+
+| ListNet construction and metric | 54 training questions (25%) | 108 (50%) | 216 (100%) | Relative change, 25% to 100% |
+|---|---:|---:|---:|---:|
+| Shared heads, JS/log(12) | 0.0005371 | 0.0002102 | 0.0000472 | −91.2% |
+| Independent models, JS/log(12) | 0.0017398 | 0.0018426 | 0.0019020 | +9.3% |
+| Shared heads, NDCG@5 | 0.6717 | 0.6785 | 0.6642 | −1.1% |
+| Independent models, NDCG@5 | 0.6744 | 0.6916 | 0.6994 | +3.7% |
+
+The prespecified ±20% rule classified independent JS and both NDCG changes as flat. Shared JS decreased at each step. All four endpoint predictions failed. The data therefore support the shape–magnitude dissociation and give no evidence that independent-model disagreement shrinks as more training questions become available. [Measurements by seed and endpoint verdicts](results/dose12.json) · [Protocol](../configs/arr/perturbation.yaml)
 
 ## Reproduction artifacts
 
 The [experiment scripts](../scripts) and [CRIL submission files](../cluster/cril) accompany the numerical exports above. On the project machine, `runs/paper_completion_20261208/` contains the LOSO, target-noise, Mistral and appendix analyses. Under `runs/paper_completion_20261209/`, the launch record is `lancement.md`, the collector snapshot is `etat.json`, and the four analysis directories are `dropout/`, `esnli_qid/`, `dose12/` and `published/`. The CRIL project has the same campaign directory names under its `runs/` directory and retains the checkpoints. The shared project stores the original Pythia and R4 analyses under `runs/tier2_pythia/uncertainty_analysis/`, `runs/r4_exposure/loso_analysis/` and `runs/r4_exposure/dose_analysis/`.
+
+The final check matched the hashes of all 1,500 epoch prediction files in the replication. An independent CPU calculation from the 48 final prediction files reproduced the dose and replication metrics to within 4 × 10⁻¹⁴. The local verification record is `runs/paper_completion_20261209/verification_finale.json`. To regenerate Table 3 on the project machine, run the following command at the repository root.
+
+```bash
+venv/bin/python -m scripts.build_tables \
+  --share /media/data/share/PPO_Learning_to_rank/ARR_Oct_2026_experiments \
+  --tier2 runs/tier2_pythia \
+  --mc-analysis runs/paper_completion_20261208/dropout_analysis \
+  --mc-replay runs/paper_completion_20261209/dropout/results.json \
+  --noise-results runs/paper_completion_20261208/noise/paired_noise_results.json \
+  --full-loso runs/paper_completion_20261208/loso_full/results.json \
+  --output runs/paper_completion_20261209/tables_final
+```

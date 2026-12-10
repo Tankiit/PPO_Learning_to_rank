@@ -1,0 +1,69 @@
+% Both panels share the manuscript's Table 3 number.
+\begin{table*}[t]\centering\scriptsize\renewcommand{\arraystretch}{0.94}
+\textbf{A. QID holdout at epoch 50}\par\smallskip
+\setlength{\tabcolsep}{3.5pt}\begin{tabular}{llrlllll}\hline
+Loss & Construction & $n$ & NDCG@5 mean [range] & PR range & $10^3$ JS/$\log C$ range & C3 $\rho$ range & AURC range \\\hline
+listmle & baseline & 3 & 0.706 $[0.706,0.706]$ & $[3.19,3.72]$ & $[2.104,3.240]$ & $[-0.97,-0.95]$ & $[0.081,0.081]$ \\
+listmle & bootstrap & 3 & 0.695 $[0.688,0.705]$ & $[3.66,3.75]$ & $[4.784,6.103]$ & $[-0.93,-0.89]$ & $[0.081,0.081]$ \\
+listmle & bootstrap\_features & 3 & 0.690 $[0.687,0.692]$ & $[3.67,3.76]$ & $[4.632,7.749]$ & $[-0.95,-0.88]$ & $[0.080,0.083]$ \\
+listmle & features & 3 & 0.689 $[0.683,0.695]$ & $[3.66,3.71]$ & $[2.121,3.592]$ & $[-0.98,-0.96]$ & $[0.080,0.083]$ \\
+listmle & independent & 3 & 0.694 $[0.687,0.698]$ & $[3.86,3.93]$ & $[164.052,184.011]$ & $[0.98,0.98]$ & $[0.072,0.073]$ \\
+listmle & independent\_bootstrap & 3 & 0.694 $[0.685,0.706]$ & $[3.79,3.95]$ & $[207.285,218.452]$ & $[0.98,0.99]$ & $[0.069,0.070]$ \\
+listmle & lambda\_0p01 & 3 & 0.693 $[0.683,0.700]$ & $[3.36,3.75]$ & $[2.043,2.985]$ & $[-0.98,-0.95]$ & $[0.082,0.083]$ \\
+listmle & lambda\_0p1 & 3 & 0.697 $[0.690,0.703]$ & $[3.34,3.83]$ & $[1.188,3.233]$ & $[-0.99,-0.94]$ & $[0.080,0.085]$ \\
+listmle & lambda\_1 & 3 & 0.703 $[0.698,0.709]$ & $[3.49,3.82]$ & $[5.690,6.891]$ & $[-0.79,-0.64]$ & $[0.080,0.084]$ \\
+listnet & baseline & 3 & 0.664 $[0.658,0.669]$ & $[3.72,3.92]$ & $[0.044,0.054]$ & $[-1.00,-0.99]$ & $[0.020,0.020]$ \\
+listnet & bootstrap & 3 & 0.682 $[0.653,0.721]$ & $[3.84,3.95]$ & $[0.085,0.111]$ & $[-0.99,-0.99]$ & $[0.019,0.022]$ \\
+listnet & bootstrap\_features & 3 & 0.679 $[0.671,0.687]$ & $[3.88,3.95]$ & $[0.077,0.119]$ & $[-0.99,-0.98]$ & $[0.020,0.020]$ \\
+listnet & features & 3 & 0.670 $[0.651,0.685]$ & $[3.85,3.93]$ & $[0.042,0.053]$ & $[-0.99,-0.99]$ & $[0.020,0.020]$ \\
+listnet & independent & 3 & 0.699 $[0.684,0.711]$ & $[3.74,3.94]$ & $[1.816,2.019]$ & $[-0.21,-0.09]$ & $[0.019,0.020]$ \\
+listnet & independent\_bootstrap & 3 & 0.699 $[0.689,0.713]$ & $[3.91,3.96]$ & $[2.183,2.306]$ & $[-0.40,-0.18]$ & $[0.018,0.020]$ \\
+listnet & lambda\_0p01 & 3 & 0.667 $[0.649,0.678]$ & $[3.86,3.96]$ & $[0.087,0.097]$ & $[-0.98,-0.95]$ & $[0.020,0.021]$ \\
+listnet & lambda\_0p1 & 3 & 0.684 $[0.666,0.693]$ & $[3.82,3.94]$ & $[0.419,0.522]$ & $[-0.96,-0.95]$ & $[0.018,0.020]$ \\
+listnet & lambda\_1 & 3 & 0.697 $[0.685,0.711]$ & $[3.90,3.96]$ & $[3.659,3.998]$ & $[-0.62,-0.51]$ & $[0.019,0.022]$ \\
+mse & baseline & 3 & 0.676 $[0.666,0.691]$ & $[3.85,3.97]$ & $[0.071,0.225]$ & $[-0.99,-0.91]$ & $[0.020,0.022]$ \\
+mse & bootstrap & 3 & 0.685 $[0.660,0.711]$ & $[3.80,3.95]$ & $[0.127,0.377]$ & $[-0.96,-0.61]$ & $[0.020,0.022]$ \\
+mse & bootstrap\_features & 3 & 0.689 $[0.681,0.698]$ & $[3.81,3.93]$ & $[0.285,0.394]$ & $[-0.86,-0.75]$ & $[0.020,0.021]$ \\
+mse & features & 3 & 0.688 $[0.674,0.698]$ & $[3.58,3.89]$ & $[0.149,0.163]$ & $[-0.99,-0.91]$ & $[0.020,0.021]$ \\
+mse & independent & 3 & 0.706 $[0.702,0.713]$ & $[3.63,3.94]$ & $[1.970,2.318]$ & $[0.41,0.45]$ & $[0.019,0.020]$ \\
+mse & independent\_bootstrap & 3 & 0.713 $[0.697,0.732]$ & $[3.89,3.96]$ & $[2.134,2.564]$ & $[-0.13,0.30]$ & $[0.019,0.019]$ \\
+mse & lambda\_0p01 & 3 & 0.672 $[0.665,0.681]$ & $[3.91,3.96]$ & $[0.105,0.231]$ & $[-0.97,-0.92]$ & $[0.019,0.020]$ \\
+mse & lambda\_0p1 & 3 & 0.693 $[0.680,0.712]$ & $[3.91,3.96]$ & $[0.167,0.426]$ & $[-0.93,-0.87]$ & $[0.019,0.022]$ \\
+mse & lambda\_1 & 3 & 0.677 $[0.658,0.697]$ & $[3.82,3.92]$ & $[3.406,3.703]$ & $[-0.37,-0.28]$ & $[0.020,0.022]$ \\
+\hline
+listnet & MC dropout & 3 & 0.664 $[0.656,0.670]$ & $[14.80,16.00]$ & $[0.119,0.132]$ & $[-1.00,-0.99]$ & $[0.019,0.020]$ \\
+\hline\end{tabular}\par\medskip
+\textbf{B. Criteria and zero-exposure source-only LOSO}\par\smallskip
+\setlength{\tabcolsep}{3pt}\begin{tabular}{llccccc llll}\hline
+Loss & Construction & C1 & C2 & C3 & C4 & C5 & LOSO $\rho$ & $p_{\rm between}$ & $p_{\rm within}$ & LOSO AURC \\\hline
+listmle & baseline & pass & n.d. & fail & fail & pass & $[0.028,0.064]$ & $[0.058,0.377]$ & $[0.402,0.745]$ & $[0.333,0.339]$ \\
+listmle & bootstrap & pass & n.d. & mixed & fail & pass & $[-0.018,0.022]$ & $[0.542,0.649]$ & $[0.835,0.926]$ & $[0.327,0.332]$ \\
+listmle & bootstrap\_features & pass & n.d. & mixed & fail & pass & $[-0.017,0.006]$ & $[0.623,0.921]$ & $[0.680,0.995]$ & $[0.325,0.336]$ \\
+listmle & features & pass & n.d. & fail & fail & pass & $[0.031,0.081]$ & $[0.013,0.340]$ & $[0.322,0.736]$ & $[0.338,0.345]$ \\
+listmle & independent & pass & n.d. & pass & fail & pass & $[-0.149,-0.123]$ & $[0.000,0.001]$ & $[0.001,0.008]$ & $[0.272,0.275]$ \\
+listmle & independent\_bootstrap & pass & n.d. & pass & fail & pass & $[-0.158,-0.152]$ & $[0.000,0.000]$ & $[0.001,0.002]$ & $[0.228,0.236]$ \\
+listmle & lambda\_0p01 & pass & n.d. & fail & fail & pass & $[0.032,0.061]$ & $[0.059,0.348]$ & $[0.561,0.786]$ & $[0.334,0.338]$ \\
+listmle & lambda\_0p1 & pass & n.d. & fail & fail & pass & $[0.020,0.094]$ & $[0.010,0.573]$ & $[0.296,0.890]$ & $[0.331,0.344]$ \\
+listmle & lambda\_1 & pass & n.d. & pass & fail & pass & $[0.028,0.050]$ & $[0.159,0.412]$ & $[0.611,0.843]$ & $[0.336,0.338]$ \\
+listnet & baseline & pass & n.d. & fail & fail & pass & $[-0.006,0.012]$ & $[0.767,0.969]$ & $[0.849,0.951]$ & $[0.062,0.062]$ \\
+listnet & bootstrap & pass & n.d. & fail & fail & pass & $[-0.034,0.008]$ & $[0.409,0.998]$ & $[0.318,0.997]$ & $[0.061,0.063]$ \\
+listnet & bootstrap\_features & pass & n.d. & fail & fail & pass & $[-0.006,0.050]$ & $[0.229,0.958]$ & $[0.172,0.924]$ & $[0.059,0.062]$ \\
+listnet & features & pass & n.d. & fail & fail & pass & $[-0.045,0.087]$ & $[0.042,0.283]$ & $[0.007,0.523]$ & $[0.059,0.064]$ \\
+listnet & independent & pass & n.d. & pass & fail & pass & $[-0.019,0.005]$ & $[0.637,0.902]$ & $[0.499,0.883]$ & $[0.057,0.060]$ \\
+listnet & independent\_bootstrap & pass & n.d. & pass & fail & pass & $[-0.015,0.036]$ & $[0.379,0.722]$ & $[0.125,0.629]$ & $[0.054,0.057]$ \\
+listnet & lambda\_0p01 & pass & n.d. & fail & fail & pass & $[-0.003,0.070]$ & $[0.089,0.999]$ & $[0.482,1.000]$ & $[0.058,0.062]$ \\
+listnet & lambda\_0p1 & pass & n.d. & fail & fail & pass & $[-0.047,0.025]$ & $[0.246,0.882]$ & $[0.167,0.912]$ & $[0.060,0.063]$ \\
+listnet & lambda\_1 & pass & n.d. & pass & fail & pass & $[-0.020,0.017]$ & $[0.644,0.732]$ & $[0.551,0.605]$ & $[0.059,0.061]$ \\
+mse & baseline & pass & n.d. & fail & fail & pass & $[-0.042,0.004]$ & $[0.314,0.936]$ & $[0.421,0.965]$ & $[0.061,0.064]$ \\
+mse & bootstrap & pass & n.d. & mixed & fail & pass & $[-0.049,0.036]$ & $[0.220,0.491]$ & $[0.168,0.644]$ & $[0.057,0.062]$ \\
+mse & bootstrap\_features & pass & n.d. & pass & fail & pass & $[-0.031,-0.016]$ & $[0.452,0.684]$ & $[0.585,0.940]$ & $[0.062,0.064]$ \\
+mse & features & pass & n.d. & fail & fail & pass & $[-0.028,0.017]$ & $[0.503,0.721]$ & $[0.591,0.811]$ & $[0.061,0.066]$ \\
+mse & independent & pass & n.d. & pass & fail & pass & $[-0.003,0.082]$ & $[0.056,0.931]$ & $[0.077,0.973]$ & $[0.057,0.059]$ \\
+mse & independent\_bootstrap & pass & n.d. & pass & fail & pass & $[-0.012,0.073]$ & $[0.086,0.755]$ & $[0.090,0.695]$ & $[0.053,0.055]$ \\
+mse & lambda\_0p01 & pass & n.d. & fail & fail & pass & $[-0.079,0.042]$ & $[0.046,0.702]$ & $[0.064,0.715]$ & $[0.059,0.066]$ \\
+mse & lambda\_0p1 & pass & n.d. & mixed & fail & pass & $[-0.071,0.043]$ & $[0.094,0.282]$ & $[0.089,0.683]$ & $[0.061,0.064]$ \\
+mse & lambda\_1 & pass & n.d. & pass & fail & pass & $[-0.075,0.033]$ & $[0.056,0.965]$ & $[0.192,0.955]$ & $[0.059,0.062]$ \\
+\hline
+listnet & MC dropout & pass & n.d. & fail & fail & pass & $[0.028,0.120]$ & $[0.003,0.516]$ & $[0.003,0.180]$ & $[0.056,0.061]$ \\
+\hline\end{tabular}
+\caption{QID holdout, 54 questions with 12 candidates each. Ranges span three training seeds. Random NDCG@5 is 0.669. C1 is evaluated at epoch 50. All primary arms exceed its threshold throughout training. AURC measures candidate-level selective risk. For C2, n.d. means threshold undefined. Panel A reports the measured divergence. C3 shows pass, mixed or fail across three seeds. C4 uses unseen GPT-4 candidates on 216 training questions (source-only LOSO). Its two-sided permutation tests are corrected with Holm across the 27 primary arms after taking the maximum over both tests and all three seeds. An undefined test does not pass. Ranges show estimable seeds; n.e. indicates none. C5 refers to exclusion of singletons. The MC row ranks by consensus probability using eight draws per head (five heads, PR ceiling 39). C3 uses 50 epochs, with archived draws at epochs 1, 10, 25 and 50 and replayed draws at the other 46. Its three-seed C4 fails before correction.}\label{tab:qid-loso-outcomes}\end{table*}

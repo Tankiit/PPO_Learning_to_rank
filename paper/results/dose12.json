@@ -1,0 +1,301 @@
+{
+  "checks": {
+    "independent": {
+      "js_to_consensus": {
+        "levels": [
+          0.25,
+          0.5,
+          1.0
+        ],
+        "observed": "flat",
+        "pass": false,
+        "predicted": "decreases",
+        "relative_change": 0.0932439512865398,
+        "trend_spearman": 1.0,
+        "values": [
+          0.001739786719849039,
+          0.0018426158757441386,
+          0.0019020113080036117
+        ]
+      },
+      "ndcg_heldout": {
+        "levels": [
+          0.25,
+          0.5,
+          1.0
+        ],
+        "observed": "flat",
+        "pass": false,
+        "predicted": "increases",
+        "relative_change": 0.037060950290037295,
+        "trend_spearman": 1.0,
+        "values": [
+          0.6744257167446653,
+          0.6915657312497664,
+          0.6994205747072622
+        ]
+      }
+    },
+    "shared": {
+      "js_to_consensus": {
+        "levels": [
+          0.25,
+          0.5,
+          1.0
+        ],
+        "observed": "decreases",
+        "pass": false,
+        "predicted": "collapses at every fraction, no dose-response",
+        "relative_change": -0.9121323246756389,
+        "trend_spearman": -1.0,
+        "values": [
+          0.0005370935114171299,
+          0.00021020847808706137,
+          4.71931582800214e-05
+        ]
+      },
+      "ndcg_heldout": {
+        "levels": [
+          0.25,
+          0.5,
+          1.0
+        ],
+        "observed": "flat",
+        "pass": false,
+        "predicted": "increases",
+        "relative_change": -0.0111806790584866,
+        "trend_spearman": -0.5,
+        "values": [
+          0.6717110593926559,
+          0.6784805132456698,
+          0.6642008736175505
+        ]
+      }
+    }
+  },
+  "frozen_plan_sha256": "4b832cb861c905952251ba05de05eb24327ca5808eb1bf7b70da1ade9efbcf67",
+  "rows": [
+    {
+      "arm": "shared",
+      "consensus_entropy": 0.9940835414739319,
+      "fraction": 0.25,
+      "js_to_consensus": 0.0006451276482872096,
+      "ndcg_heldout": 0.6599274418681772,
+      "pr_deviation": 0.9142699918295107,
+      "pr_residual": 0.017109357241756884,
+      "prediction": "runs/paper_completion_20261209/dose12/frac25/seed42/shared/validation_predictions_epoch_49.jsonl",
+      "seed": 42,
+      "sha256": "3a26b8e7603f261cd6095df77ea9dfaf9974d9a0cb51395bf1432b7a1a7bafbe"
+    },
+    {
+      "arm": "shared",
+      "consensus_entropy": 0.9948746207420479,
+      "fraction": 0.25,
+      "js_to_consensus": 0.000629702056372488,
+      "ndcg_heldout": 0.6936990611623945,
+      "pr_deviation": 0.9801978522475935,
+      "pr_residual": 0.01830029130007005,
+      "prediction": "runs/paper_completion_20261209/dose12/frac25/seed123/shared/validation_predictions_epoch_49.jsonl",
+      "seed": 123,
+      "sha256": "4b7fd4777ea51040b5a34d5272237e63acbf28a6818068bbe76dbf3d52f6c4e1"
+    },
+    {
+      "arm": "shared",
+      "consensus_entropy": 0.9956196876068484,
+      "fraction": 0.25,
+      "js_to_consensus": 0.00033645082959169213,
+      "ndcg_heldout": 0.6615066751473958,
+      "pr_deviation": 0.9812860813943559,
+      "pr_residual": 0.009526364936190024,
+      "prediction": "runs/paper_completion_20261209/dose12/frac25/seed777/shared/validation_predictions_epoch_49.jsonl",
+      "seed": 777,
+      "sha256": "2bf1ac4ed5a16980333e021811d838abfede4a8e7ddbce6164dddb9d3f54ef81"
+    },
+    {
+      "arm": "shared",
+      "consensus_entropy": 0.9942663886643591,
+      "fraction": 0.5,
+      "js_to_consensus": 0.00021201382395037876,
+      "ndcg_heldout": 0.6926153243447887,
+      "pr_deviation": 0.9261222931625341,
+      "pr_residual": 0.0060226248262407744,
+      "prediction": "runs/paper_completion_20261209/dose12/frac50/seed42/shared/validation_predictions_epoch_49.jsonl",
+      "seed": 42,
+      "sha256": "224cc2a7501ed2ca05c26c2d14956c4e61b611d022a846281980a1ca11323571"
+    },
+    {
+      "arm": "shared",
+      "consensus_entropy": 0.9934983653987074,
+      "fraction": 0.5,
+      "js_to_consensus": 0.00017947617047883198,
+      "ndcg_heldout": 0.6715391942914581,
+      "pr_deviation": 0.9622854581475176,
+      "pr_residual": 0.004488890729821449,
+      "prediction": "runs/paper_completion_20261209/dose12/frac50/seed123/shared/validation_predictions_epoch_49.jsonl",
+      "seed": 123,
+      "sha256": "09712000df6da535070ae8530c86d32b6aa585b1e563ec04e410c207a75fb661"
+    },
+    {
+      "arm": "shared",
+      "consensus_entropy": 0.9942637185048556,
+      "fraction": 0.5,
+      "js_to_consensus": 0.00023913543983197338,
+      "ndcg_heldout": 0.6712870211007627,
+      "pr_deviation": 0.9611150732943341,
+      "pr_residual": 0.006325694003558924,
+      "prediction": "runs/paper_completion_20261209/dose12/frac50/seed777/shared/validation_predictions_epoch_49.jsonl",
+      "seed": 777,
+      "sha256": "75143ad3b098beaabeb8f073bd589d989a5ebc33752c50d7ad60c8fe43938df8"
+    },
+    {
+      "arm": "shared",
+      "consensus_entropy": 0.9944257922127677,
+      "fraction": 1.0,
+      "js_to_consensus": 5.3511642319652005e-05,
+      "ndcg_heldout": 0.6659882495468133,
+      "pr_deviation": 0.9798570925153764,
+      "pr_residual": 0.001384682515514768,
+      "prediction": "runs/tier2_pythia/shared_ablation_qid_50ep_seed42/listnet/baseline/validation_predictions_epoch_49.jsonl",
+      "seed": 42,
+      "sha256": "1c13ae762064b4ea2fa57142a11fe120c61278b175100c885ce49e7b85575380"
+    },
+    {
+      "arm": "shared",
+      "consensus_entropy": 0.9943061168973197,
+      "fraction": 1.0,
+      "js_to_consensus": 4.455453566621712e-05,
+      "ndcg_heldout": 0.6689291728530733,
+      "pr_deviation": 0.9303159982825193,
+      "pr_residual": 0.0011630020775887928,
+      "prediction": "runs/tier2_pythia/shared_ablation_qid_50ep_seed123/listnet/baseline/validation_predictions_epoch_49.jsonl",
+      "seed": 123,
+      "sha256": "504f9cae8523f3d6adc0e8a0d006c91c6ae2ea69d919adf89b3b2420215542b0"
+    },
+    {
+      "arm": "shared",
+      "consensus_entropy": 0.9948028544348224,
+      "fraction": 1.0,
+      "js_to_consensus": 4.351329685419507e-05,
+      "ndcg_heldout": 0.6576851984527653,
+      "pr_deviation": 0.975017292606385,
+      "pr_residual": 0.0011105939740073123,
+      "prediction": "runs/tier2_pythia/shared_ablation_qid_50ep_seed777/listnet/baseline/validation_predictions_epoch_49.jsonl",
+      "seed": 777,
+      "sha256": "93bbcd854553df67eb90e881422e791483718d46d6535d76cf96191e4f039f18"
+    },
+    {
+      "arm": "independent",
+      "consensus_entropy": 0.9978293808645061,
+      "fraction": 0.25,
+      "js_to_consensus": 0.0016520643288875164,
+      "ndcg_heldout": 0.6593682561598543,
+      "pr_deviation": 0.9686397813462526,
+      "pr_residual": 0.05201740218913298,
+      "prediction": "runs/paper_completion_20261209/dose12/frac25/seed42/ensemble/validation_predictions_epoch_49.jsonl",
+      "seed": 42,
+      "sha256": "b1ea4e13f56e6bfa95d27ed79cb152284631aae1ea0fa2b12e70cd2d9335d0a3"
+    },
+    {
+      "arm": "independent",
+      "consensus_entropy": 0.9976429248515531,
+      "fraction": 0.25,
+      "js_to_consensus": 0.001887208805484015,
+      "ndcg_heldout": 0.6775298593357993,
+      "pr_deviation": 0.9834950010380061,
+      "pr_residual": 0.06246439185897057,
+      "prediction": "runs/paper_completion_20261209/dose12/frac25/seed123/ensemble/validation_predictions_epoch_49.jsonl",
+      "seed": 123,
+      "sha256": "b2fc60b1ddb565965e9cc53f23500261e89d6da4389ae2777d2dd5688b536a61"
+    },
+    {
+      "arm": "independent",
+      "consensus_entropy": 0.9979308748759953,
+      "fraction": 0.25,
+      "js_to_consensus": 0.001680087025175586,
+      "ndcg_heldout": 0.6863790347383426,
+      "pr_deviation": 0.9750686654042161,
+      "pr_residual": 0.05537570085404253,
+      "prediction": "runs/paper_completion_20261209/dose12/frac25/seed777/ensemble/validation_predictions_epoch_49.jsonl",
+      "seed": 777,
+      "sha256": "c333cd9c9b9d5d6405de562b78c8287ebde62a26b6ad89443e8a76bd3eef23bd"
+    },
+    {
+      "arm": "independent",
+      "consensus_entropy": 0.9972591731260728,
+      "fraction": 0.5,
+      "js_to_consensus": 0.0017791253445169936,
+      "ndcg_heldout": 0.6917891370649846,
+      "pr_deviation": 0.99001467608787,
+      "pr_residual": 0.05878203988238473,
+      "prediction": "runs/paper_completion_20261209/dose12/frac50/seed42/ensemble/validation_predictions_epoch_49.jsonl",
+      "seed": 42,
+      "sha256": "f5b591a074906bab9123c40c898bef0af3aa68ea4e52708a2c67a8c3eccf8278"
+    },
+    {
+      "arm": "independent",
+      "consensus_entropy": 0.9967380204844863,
+      "fraction": 0.5,
+      "js_to_consensus": 0.001938105639848009,
+      "ndcg_heldout": 0.6912486401607985,
+      "pr_deviation": 0.9518447433893572,
+      "pr_residual": 0.05976565355981467,
+      "prediction": "runs/paper_completion_20261209/dose12/frac50/seed123/ensemble/validation_predictions_epoch_49.jsonl",
+      "seed": 123,
+      "sha256": "4028e276a0edf03f2cb0dc19fa09c464b0dcefb19b1fa9bd1896d5eafb08acd4"
+    },
+    {
+      "arm": "independent",
+      "consensus_entropy": 0.9971769516399879,
+      "fraction": 0.5,
+      "js_to_consensus": 0.001810616642867413,
+      "ndcg_heldout": 0.691659416523516,
+      "pr_deviation": 0.9772307056880435,
+      "pr_residual": 0.0591380198108607,
+      "prediction": "runs/paper_completion_20261209/dose12/frac50/seed777/ensemble/validation_predictions_epoch_49.jsonl",
+      "seed": 777,
+      "sha256": "2cdd6a393674c1bfac03107009dd43e2f78e0a7fcbb40a78e521d1d88f87fbc7"
+    },
+    {
+      "arm": "independent",
+      "consensus_entropy": 0.996484399399001,
+      "fraction": 1.0,
+      "js_to_consensus": 0.0020191162645539894,
+      "ndcg_heldout": 0.7030139023512829,
+      "pr_deviation": 0.9754797226228061,
+      "pr_residual": 0.06413314437344292,
+      "prediction": "runs/tier2_pythia/independent_backbones_qid_50ep_seed42/runs/independent/ensemble/validation_predictions_epoch_49.jsonl",
+      "seed": 42,
+      "sha256": "4652a8511fb2aca9430d54c2c0e1fa8440758b5170c077ac2a7f49d36af1ea39"
+    },
+    {
+      "arm": "independent",
+      "consensus_entropy": 0.99614593851122,
+      "fraction": 1.0,
+      "js_to_consensus": 0.0018155930126008896,
+      "ndcg_heldout": 0.6842170809207988,
+      "pr_deviation": 0.9362426642429252,
+      "pr_residual": 0.05542066494882808,
+      "prediction": "runs/tier2_pythia/independent_backbones_qid_50ep_seed123/runs/independent/ensemble/validation_predictions_epoch_49.jsonl",
+      "seed": 123,
+      "sha256": "3d2aac259c7a4f28585c93bbfcb08f823b09e0838b22c4b18596929e70797396"
+    },
+    {
+      "arm": "independent",
+      "consensus_entropy": 0.9968666211884128,
+      "fraction": 1.0,
+      "js_to_consensus": 0.001871324646855956,
+      "ndcg_heldout": 0.7110307408497049,
+      "pr_deviation": 0.9848776240571527,
+      "pr_residual": 0.0623249547246959,
+      "prediction": "runs/tier2_pythia/independent_backbones_qid_50ep_seed777/runs/independent/ensemble/validation_predictions_epoch_49.jsonl",
+      "seed": 777,
+      "sha256": "5e5964cf4de86f0ae3eb57f7e750d0fcd8e3cb71c36ed29c58d705dfba937fcb"
+    }
+  ],
+  "seeds": [
+    42,
+    123,
+    777
+  ],
+  "status": "complete"
+}

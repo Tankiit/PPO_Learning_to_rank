@@ -12,6 +12,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from scipy.stats import spearmanr
 
 from scripts.analyze_r4_loso import _records, audit_data
 from scripts.analyze_tier2_uncertainty import SEEDS, audit_inputs, discover_runs, synthetic_scale_sweep
@@ -289,7 +290,33 @@ def shape_figure_and_readouts(curves, output):
     _write_csv(output/"table4_independent_listnet.csv",readouts)
 
 
-def mc_supplement(analysis, output):
+def mc_replay_correlations(path, checkpoints):
+    """Recompute C3 and match the four archived widths before joining by seed."""
+    data = _read(path)
+    epochs = list(range(1, 51))
+    if (data["status"] != "complete" or data["epochs"] != epochs or
+            data["threshold_strict"] != -0.9 or len(data["rows"]) != len(SEEDS)):
+        raise ValueError("Incomplete MC replay or incompatible C3 protocol")
+    by_seed = {row["seed"]: row for row in data["rows"]}
+    if set(by_seed) != set(SEEDS):
+        raise ValueError("MC replay seeds differ from the main cohort")
+    correlations = {}
+    for seed, row in by_seed.items():
+        widths = np.asarray(row["mean_widths"], dtype=float)
+        if widths.shape != (50,) or not np.isfinite(widths).all() or np.any((widths < 0) | (widths > 1)):
+            raise ValueError(f"Invalid MC interval widths for seed {seed}")
+        archived = checkpoints[seed]
+        np.testing.assert_allclose(widths[np.asarray(archived["epochs"]) - 1],
+                                   archived["mean_candidate_width"], rtol=0, atol=1e-12)
+        rho = float(spearmanr(epochs, widths).statistic)
+        if (not np.isfinite(rho) or not np.isclose(rho, row["c3_spearman"], rtol=0, atol=1e-12)
+                or row["c3_pass"] != (rho > -0.9)):
+            raise ValueError(f"MC replay C3 disagrees with the trajectory for seed {seed}")
+        correlations[seed] = rho
+    return correlations
+
+
+def mc_supplement(analysis, output, replay=None):
     with (analysis / "mc_variance_by_seed.csv").open() as f:
         qid_shape = [r for r in csv.DictReader(f) if r["evaluation"]=="qid"]
     shape = {int(r["seed"]):r for r in qid_shape if r["epoch"]=="50"}
@@ -308,8 +335,6 @@ def mc_supplement(analysis, output):
                               ("candidate_aurc", "candidate_aurc")]:
                 row[evaluation + "_" + dest] = float(record[key])
         rows.append(row)
-    _write_csv(output / "table3_mc_by_seed.csv", rows)
-    from scipy.stats import spearmanr
     trajectory = []
     for seed in SEEDS:
         selected = sorted((r for r in qid_shape if int(r["seed"])==seed),key=lambda r:int(r["epoch"]))
@@ -320,10 +345,17 @@ def mc_supplement(analysis, output):
         trajectory.append(dict(seed=seed,epochs=epochs,mean_candidate_width=widths,
                                four_checkpoint_spearman=float(spearmanr(epochs,widths).statistic)))
     write_json(output/"mc_four_checkpoint_stability.json",dict(runs=trajectory,
-        scope="Descriptive at retained checkpoints; the primary 50-epoch C3 is unavailable for MC dropout."))
+        scope="Descriptive Spearman correlation at the four archived checkpoints."))
     summary = {"condition": "listnet/MC dropout", "n_seeds": len(rows),
                "c1_all_3": "pass" if min(r["pr"] for r in rows) > 1.5 else "fail",
                "c3_status": "open", "c5_qid": "pass"}
+    if replay is not None:
+        correlations = mc_replay_correlations(replay, {r["seed"]: r for r in trajectory})
+        for row in rows:
+            row["c3"] = correlations[row["seed"]]
+        passing = sum(rho > -0.9 for rho in correlations.values())
+        summary.update(c3_seeds_passing=passing, c3_status={0: "fail", 3: "pass"}.get(passing, "mixed"))
+    _write_csv(output / "table3_mc_by_seed.csv", rows)
     # A failed unadjusted two-null replication also fails after a multiplicity correction.
     # If raw p values all pass, leave the gate open until an appropriate family is specified.
     max_p = max(max(r["source_only_between_p"], r["source_only_within_p"]) for r in rows)
@@ -340,9 +372,20 @@ def tex(rows, path, mc=None, full_loso=False):
             return "n.e."
         low, high = (scale * row[key + suffix] for suffix in ("_min", "_max"))
         return f"$[{low:.{precision}f},{high:.{precision}f}]$"
+    mc_note = ""
+    if mc is not None:
+        mc_note = ("The MC row ranks by consensus probability using eight draws per head "
+                   "(five heads, PR ceiling 39). ")
+        if "c3_min" in mc:
+            mc_note += ("C3 uses 50 epochs, with archived draws at epochs 1, 10, 25 and 50 "
+                        "and replayed draws at the other 46. ")
+        else:
+            mc_note += "Four archived epochs are available for this row. "
+        if mc["c4_loso"] == "fail":
+            mc_note += "Its three-seed C4 fails before correction."
     # Keep the two evaluation protocols visible and small enough for a two-column float.
     lines = [r"% Both panels share the manuscript's Table 3 number.",
-             r"\begin{table*}[t]\centering\scriptsize",
+             r"\begin{table*}[t]\centering\scriptsize\renewcommand{\arraystretch}{0.94}",
              r"\textbf{A. QID holdout at epoch 50}\par\smallskip",
              r"\setlength{\tabcolsep}{3.5pt}\begin{tabular}{llrlllll}\hline",
              r"Loss & Construction & $n$ & NDCG@5 mean [range] & PR range & $10^3$ JS/$\log C$ range & C3 $\rho$ range & AURC range \\\hline"]
@@ -381,14 +424,14 @@ def tex(rows, path, mc=None, full_loso=False):
                  r"pass. Ranges show estimable seeds; n.e. indicates none. " if full_loso else r"Dashes indicate untested arms. ")
               + r"C5 refers to "
               r"exclusion of singletons. "
-              + (r"The supplementary MC row uses eight draws for each of five heads (PR ceiling 39), "
-                 r"consensus-probability ranking and four saved QID epochs. Its 50-epoch C3 is unavailable. "
-                 r"Its three-seed C4 fails before correction. " if mc is not None else "")
+              + mc_note
               + r"}\label{tab:qid-loso-outcomes}\end{table*}"]
     path.write_text("\n".join(lines)+"\n")
 
 
-def build(share, tier2, output, mc_analysis=None, noise_results=None, full_loso=None):
+def build(share, tier2, output, mc_analysis=None, noise_results=None, full_loso=None, mc_replay=None):
+    if mc_replay is not None and mc_analysis is None:
+        raise ValueError("MC replay requires the matching MC scoring analysis")
     analysis = share / "runs/tier2_pythia/uncertainty_analysis"
     r1, trajectory, r3 = (_read(analysis / f) for f in ["r1_r2.json", "trajectories.json", "r3.json"])
     loso = _read(share / "runs/r4_exposure/loso_analysis/results.json")
@@ -485,9 +528,12 @@ def build(share, tier2, output, mc_analysis=None, noise_results=None, full_loso=
     output.mkdir(parents=True, exist_ok=True)
     _write_csv(output / "table3.csv",table)
     _write_csv(output / "table3_by_seed.csv",per_seed)
-    write_json(output / "table3.json", {"qid_validation_fingerprint":audit["validation_fingerprint"],
-               "qid_random_ndcg":table[0]["random_ndcg"],"rows":table,"seeds":list(SEEDS)})
-    mc = mc_supplement(mc_analysis, output) if mc_analysis is not None else None
+    mc = mc_supplement(mc_analysis, output, mc_replay) if mc_analysis is not None else None
+    result = {"qid_validation_fingerprint": audit["validation_fingerprint"],
+              "qid_random_ndcg": table[0]["random_ndcg"], "rows": table, "seeds": list(SEEDS)}
+    if mc is not None:
+        result["mc_dropout"] = mc
+    write_json(output / "table3.json", result)
     tex(table, output / "table3.tex", mc, full_loso is not None)
     quality_figure(per_seed, output)
     shape_figure_and_readouts(curves,output)
@@ -505,7 +551,8 @@ if __name__ == "__main__":
     for key in ("share","tier2","output"):
         parser.add_argument("--"+key, type=Path, required=True)
     parser.add_argument("--mc-analysis", type=Path, help="Add the separate MC dropout scoring analysis.")
+    parser.add_argument("--mc-replay", type=Path, help="Use the matched 50-epoch dropout/results.json for MC C3.")
     parser.add_argument("--noise-results", type=Path, help="Add the completed target-noise control table.")
     parser.add_argument("--full-loso", type=Path, help="Complete 27-condition zero-exposure LOSO aggregate.")
     args = parser.parse_args()
-    build(args.share,args.tier2,args.output,args.mc_analysis,args.noise_results,args.full_loso)
+    build(args.share,args.tier2,args.output,args.mc_analysis,args.noise_results,args.full_loso,args.mc_replay)
