@@ -1,0 +1,50 @@
+# AGENTS.md — Judge uncertainty, Phases 1–2
+
+## Scope and working rules
+- Repository: `Tankiit/PPO_Learning_to_rank`; work only on `judge-uq-2027`. One agent owns both phases sequentially.
+- Research question: When does an uncertainty representation preserve the decision value needed to choose an intervention that improves an LLM judgment?
+- Read `docs/judge_uq.md`, `src/judge_uq/`, `src/arr/judges.py`, `src/arr/schema.py`, existing tests and requirements first. Record HEAD and test status.
+- Reuse working implementations. Do not merge/rebase ARR or Oct-2026, edit their experiments, or duplicate the uncertainty/ranking infrastructure.
+- Real benchmark data only for experiments; mathematical counterexamples are allowed as proofs, not reported as empirical results. No API calls, LLM inference, fine-tuning, PPO, or fabricated labels/results in these phases. Future inference is local Apple Silicon (MLX 4-bit or existing MPS adapter).
+- Keep dependencies small, pin revisions/licenses, use fixed seeds, and log blockers instead of replacing missing data with fabricated data. Do not overwrite user changes or force-push.
+
+## Phase 1 — Theory and novelty audit
+Deliver `docs/THEORY.md` with notation, assumptions, proofs, limitations, and testable hypotheses. Separate known results from candidate new contributions.
+
+1. Formalize a fixed target Y (objective preference or a vote from a specified human population), pre-action observations X, representation Z=phi(X), action a in {accept, rephrase, rubric clarification, stronger judge}, action-specific prediction p_a, and loss L. Define Q(x,a)=E[-L(Y,p_a)-lambda*c_a | X=x]. Costs include the common baseline collection separately and incremental intervention cost. Distinguish a target-preserving rubric clarification from a change in the target itself.
+2. **Non-identifiability:** construct two latent models giving the same law of observed judge reports but different human preference distributions. Prove no report-only estimator can distinguish them consistently. Separately construct two models with the same baseline predictive law (hence the same entropy and any report-based decomposition) but swapped optimal interventions: e.g., Y~Bernoulli(1/2), one action reveals Y in world 1 and the other in world 2; equal action costs. This is a mathematical example, not synthetic experimental data.
+3. **Decision sufficiency:** define V_X=E[max_a Q(X,a)] and V_Z=E[max_a E[Q(X,a)|Z]]. Prove V_X >= V_Z for finite actions and integrable utility; give the precise equality condition (a Z-measurable optimal action exists almost surely). Relate insufficiency to within-Z variation in action preferences. Distinguish preservation of utility values from preservation of the optimal action.
+4. **Intervention-specific reducibility:** define R_a(x)=E[L(Y,p_0)-L(Y,p_a)|X=x]; the vector of expected gains is action-relevant, not an automatically identified epistemic/aleatoric decomposition. Contrast entropy reduction with accuracy, log loss, and ranking loss. Under coherent Bayesian posterior updating, expected entropy reduction equals conditional mutual information and expected Bayes log-loss improvement; this does not hold for arbitrary judge probabilities or all losses.
+5. **Regret:** prove greedy-action regret <= 2 epsilon if the sup-norm action-utility estimation error is <= epsilon. Seek a useful refinement: if conditional utility errors differ by action, bound regret by errors at the optimal and chosen action; relate representation loss to the best policy measurable in Z. State additional assumptions needed for finite-sample estimation, calibration, or generalization. Do not present elementary decision-theoretic inequalities as novel.
+6. **Novelty:** audit Trust or Escalate (arXiv:2407.18370), SCOPE (2602.13110), Decomposing LLM-Judge Uncertainty to Target Expert Labels (2609.06444), On Cost-Effective LLM-as-a-Judge Improvement Techniques (2604.13717), and relevant uncertainty-aware judge/ranking/decision-theory work. Verify primary sources, record citations and closest overlap. Explicitly identify what is new versus prior escalation, decomposition, selective judging, and ranking work.
+7. **Hypotheses:** H1 richer uncertainty features yield higher held-out cost-adjusted intervention value than mean probability/confidence alone; H2 different interventions benefit different observations even at comparable baseline probability; H3 entropy reduction need not track correctness gain. Treat these as falsifiable, not conclusions. Define controls for task category, length, baseline accuracy/confidence, and cost.
+
+Phase 1 acceptance: all notation consistent; proofs or counterexamples complete; assumptions and known-vs-new status explicit; claims mapped to planned observables. In an empirical study a fitted full-feature selector is not the true V_X and an itemwise hindsight oracle is not an attainable policy value. Do not claim to estimate the theoretical gap exactly without identification assumptions.
+
+## Phase 2 — Data, open-source reuse, and validation
+Deliver a reproducible data pipeline, not judge predictions.
+
+### Sources and priorities
+- Primary: [JudgeBench](https://github.com/ScalerLab/JudgeBench), HF `ScalerLab/JudgeBench` (gpt/claude splits), objective correctness pairs.
+- Secondary: existing ChaosNLI loader and raw votes in `src/judge_uq/data.py` / `chaosnli.py` (human categorical disagreement, NOT explanation preferences).
+- Optional: HelpSteer2 / HelpSteer2-Preference raw individual annotations only if identity/alignment and license permit genuinely matched human comparisons; aggregated ratings are not votes. Preserve ties and annotator IDs where available; otherwise mark unavailable.
+- Reuse [criteria ensembling](https://github.com/composo-ai/llm-judge-criteria-ensembling) prompt concepts; original proprietary backend and uncommitted raw results are NOT dependencies.
+- Audit [judge uncertainty decomposition](https://github.com/composo-ai/judge-uncertainty-decomposition), [probly](https://github.com/pwhofman/probly), [mlx-lm](https://github.com/ml-explore/mlx-lm). Pin accessible commit/model revisions; if a repository is unavailable, record it and retain existing local UQ functions. No installation/download of large model weights yet. Reuse upstream code via a thin adapter where licensed; no blind vendoring.
+
+### Tasks
+1. Audit existing data/schema/split functions and dependencies. Use an isolated environment: `uv venv .venv-judge`, activate it, `uv pip install -r requirements-judge-uq.txt`; add only necessary pinned data dependencies. Run `python -m pytest tests/judge_uq -q` before/after changes.
+2. Add JudgeBench adapter (e.g. `src/judge_uq/judgebench.py`) and CLI data preparation, preserving pair_id, original_id, source, generator, question, canonical candidate IDs/text, objective label, and source fingerprint. Validate label normalization (A>B, B>A); reversing presentation maps p(A) -> 1-p(A) for binary outcomes and preserves ties where defined.
+3. Keep gold labels/votes in an evaluator-only record, never in model-facing prompt data. Make a prompt-input allowlist. For objective judging, both candidate texts and question are visible; no gold answers, labels, references that reveal the target, or post-intervention features.
+4. Deduplicate by exact pair identity and normalized question/group identity across source splits and generators. Use original question ID plus source, with normalized-question equivalence to prevent cross-source leakage. Group all variants and reverse orders together. Report collisions, duplicates, malformed rows, exclusions and reasons. No silent row drops.
+5. Freeze a seeded, category-aware, group-disjoint train/dev/test manifest using existing split logic (approximately 60/20/20); record exact counts and checksums, then choose a 200-pair pilot from real eligible data across splits. Select a 20-pair development-only smoke subset. Do not tune or select examples by test outcomes. Preserve full eligible inventory. Report infeasible quotas instead of duplicating rows.
+6. Retain ChaosNLI raw vote counts and nested annotation budget splits. Audit HelpSteer2 only if accessible; do not block JudgeBench on optional data. Keep each dataset's target and evaluation separate.
+7. Prepare `configs/judge_uq/phase2.yaml` (or existing config convention) with paths, seed, source revisions, split and pilot settings, future model IDs, and future action definitions. Predefine equal-target prompt paraphrase and rubric conditions; any evidence must later be sourced independently and checked for leakage. No judge calls now.
+8. Write per-item JSONL for manifests, a compact audit CSV and `docs/PHASE_2_DATA_AUDIT.md` with sizes, class/category balance, dropped items, split disjointness, source licenses, provenance, dependencies, and exact reproduction commands. Store large downloaded data/caches in ignored paths rather than committing them; commit source, configs, manifests/checksums, and reports only where license permits.
+
+Phase 2 acceptance tests: unique canonical IDs; valid labels; both candidate texts nonempty; deterministic manifests; no shared groups across splits; label/order mapping correct; strict separation of gold/evaluator and prompt input; real-source provenance; clean unit tests. Optional source failure documented without blocking primary pipeline. Small test fixtures may be used solely for unit tests, never for experimental results.
+
+## Handoff and stopping rule
+- Proposed additions: `docs/THEORY.md`, `docs/PHASE_2_DATA_AUDIT.md`, `src/judge_uq/judgebench.py`, related CLI/config/tests, manifests, `docs/PHASE_1_2_HANDOFF.md`.
+- The handoff lists Phase 1 theorem/novelty status, Phase 2 source/split counts, commands actually run, test results, revisions, known flaws, and precise Phase 3 prerequisites.
+- Commit each completed phase locally on `judge-uq-2027` with a descriptive message; push only if explicitly authorized. Report commit hashes.
+- STOP after Phase 2. Do not run local LLM inference, intervention outcome collection, policy fitting, ranking experiments or PPO until the handoff is reviewed.
